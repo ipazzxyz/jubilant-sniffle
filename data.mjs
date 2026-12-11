@@ -7,13 +7,17 @@ export function random(seed) {
 }
 
 // A synthetic corpus with four grammars, each using its own eight-token alphabet.
-export function dataset(size, seed) {
+export function dataset(size, seed, validation = false) {
   const rng = random(seed);
   return Array.from({ length: size }, () => {
-    const grammar = Math.floor(rng() * 4);
-    const a = Math.floor(rng() * 8);
-    const b = Math.floor(rng() * 8);
-    const c = Math.floor(rng() * 8);
+    let index;
+    do {
+      index = Math.floor(rng() * 2048);
+    } while ((Math.imul(index ^ (index >>> 4), 2654435761) >>> 0) % 5 === 0 !== validation);
+    const grammar = index >>> 9;
+    const a = (index >>> 6) & 7;
+    const b = (index >>> 3) & 7;
+    const c = index & 7;
     const rules = [a + b, b + c, a + 2 * c, a ^ b ^ c];
     const offset = grammar * 8;
     const target = rng() < 0.1 ? Math.floor(rng() * 8) : rules[grammar] % 8;
